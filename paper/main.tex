@@ -1,0 +1,733 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{array}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks
+
+\numberwithin{equation}{section}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\newtheorem*{theoremC}{Theorem C}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\Cl}{\mathrm{Cl}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\fa}{\mathfrak{a}}
+\newcommand{\fb}{\mathfrak{b}}
+\newcommand{\fc}{\mathfrak{c}}
+\newcommand{\kron}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\Nm}{\mathrm{N}}
+
+\title{Singular values of four continued fractions of order ten:\\ genus characters and class polynomials}
+\author{Sumit Kumar Jha\\[2pt]
+\small Plot No.~78, Jal Shakti Vihar, Phase II, Greater Noida, Uttar Pradesh, India\\
+\small \texttt{sumitkumarjha75@gmail.com}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Aricheta and Guadalupe showed that four continued fractions of order ten, usually written $I$, $J$, $T_1$ and $T_2$, are all determined by a single modular function for the group $\Gamma_0(10)$. We use this to evaluate the four fractions exactly at the nine points $\tau=i\sqrt{m/10}$ with $m\in\{1,3,7,13,19,21,31,33,39\}$, giving thirty-six explicit algebraic numbers.
+
+All four values at a point are recovered from one number, the eta quotient $\cC_m=(\eta(\tau)/\eta(5\tau))^6$ at $\tau=i\sqrt{m/10}$, by solving a cubic equation and taking square roots; we fix every choice of root. For seven of the nine values of $m$, every class of binary quadratic forms of discriminant $-40m$ is alone in its genus. In that case a Fourier inversion of Kronecker's limit formula over the class group expresses $\cC_m$ as a product of powers of fundamental units of real quadratic fields. For $m=31$ and $m=39$ the class groups are $C_4\times C_2$ and $C_4\times C_2\times C_2$, and this method no longer isolates $\cC_m$. Instead we give $\cC_m$ as the larger root of an explicit quadratic equation whose coefficients lie in $\Q(\sqrt2,\sqrt5)$, respectively $\Q(\sqrt2,\sqrt5,\sqrt{13})$. We prove these two evaluations with exact polynomial identities built from Hilbert class polynomials, together with a rigorous isolation of real roots. Pure-Python scripts reproducing every computation accompany the paper.
+\end{abstract}
+
+\noindent\textbf{Keywords.} Ramanujan's continued fractions; continued fractions of order ten; Dedekind eta function; singular values; Kronecker's limit formula; genus characters; Hilbert class polynomial.
+
+\noindent\textbf{MSC 2020.} Primary 11F20, 11R37; Secondary 11R29, 11F03, 11A55, 33D15.
+
+\tableofcontents
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+Many of Ramanujan's continued fractions take algebraic values at points of the upper half-plane that satisfy a quadratic equation with integer coefficients. The best-known case is the Rogers--Ramanujan continued fraction. There, a classical identity reduces each evaluation to the value of a quotient of Dedekind eta functions, and that value can be found by several routes: Ramanujan's class invariants, modular equations, or Kronecker's limit formula. Berndt, Chan and Zhang developed all three routes systematically \cite{BCZ1,BCZ2}. Kronecker's limit formula works especially cleanly when every genus of binary quadratic forms of the relevant discriminant contains just one class, because then the class group can be analysed using quadratic characters alone.
+
+This paper applies the same circle of ideas to four continued fractions of order ten. Two of them, $I(q)$ and $J(q)$, were introduced by Rajkhowa and Saikia \cite{RS} as special cases of identities recorded by Ramanujan; the other two, $T_1(q)$ and $T_2(q)$, are specialisations of a two-variable continued fraction of Ramanujan. Aricheta and Guadalupe \cite{AG} proved product formulas for all four, showed that they are modular functions, and expressed them in terms of one eta quotient that generates the field of modular functions for $\Gamma_0(10)$. We take their product formulas as our definitions (Section~\ref{sec:reduction}).
+
+\subsection*{Notation}
+
+Throughout, $\HH=\{\tau\in\C:\operatorname{Im}\tau>0\}$ is the upper half-plane, $q=e^{2\pi i\tau}$, and
+\[
+\eta(\tau)=q^{1/24}\prod_{n=1}^{\infty}(1-q^n)
+\]
+is the Dedekind eta function. We study the eta quotient
+\begin{equation}\label{eq:Cdef}
+\cC(\tau)=\left(\frac{\eta(\tau)}{\eta(5\tau)}\right)^{6}=q^{-1}\prod_{n=1}^\infty\left(\frac{1-q^n}{1-q^{5n}}\right)^{6}
+\end{equation}
+at the points
+\begin{equation}\label{eq:taum}
+\tau_m=i\sqrt{\frac{m}{10}},\qquad q_m=e^{2\pi i\tau_m}=e^{-2\pi\sqrt{m/10}},\qquad \cC_m=\cC(\tau_m),
+\end{equation}
+for $m$ in the set
+\[
+\cM=\{1,3,7,13,19,21,31,33,39\}.
+\]
+Each $m\in\cM$ is odd, squarefree and prime to $5$, so $D=-40m$ is the discriminant of the imaginary quadratic field $\Q(\sqrt{-10m})$. For a real quadratic field we write $\varepsilon_d>1$ for its fundamental unit, indexed by the field's discriminant $d$ (see Section~\ref{sec:units}).
+
+\subsection*{Results}
+
+The first result says that $\cC_m$ determines all four continued fractions.
+
+\begin{theoremA}[Proposition~\ref{prop:reduction}]
+Let $y>0$ and $q=e^{-2\pi y}$. The value $g=g(iy)$ of the eta quotient \eqref{eq:gdef} is the unique root in $(1,\infty)$ of $\cC x^3-\cC x^2-5x+1$, where $\cC=\cC(iy)$. The four numbers $I(q)$, $J(q)$, $T_1(q)$, $T_2(q)$ are given by explicit formulas in $g$ involving only square roots and a fourth root, all positive.
+\end{theoremA}
+
+The second result evaluates $\cC_m$ for seven values of $m$ as a product of powers of fundamental units.
+
+\begin{theoremB}[Theorem~\ref{thm:units}]
+With the units $\varepsilon_d$ listed in \eqref{eq:units},
+\begin{align*}
+\cC_1&=\frac{5\sqrt5}{\varepsilon_5^{3}}, &
+\cC_3&=5\sqrt5\,\frac{\varepsilon_8^{3}}{\varepsilon_{40}}, &
+\cC_7&=5\sqrt5\left(\frac{\varepsilon_{40}}{\varepsilon_8}\right)^{3}, &
+\cC_{13}&=5\sqrt5\left(\frac{\varepsilon_{65}}{\varepsilon_{13}}\right)^{3},
+\end{align*}
+\begin{align*}
+\cC_{19}&=5\sqrt5\,\frac{\varepsilon_8^{12}}{\varepsilon_5^{9}}, &
+\cC_{21}&=5\sqrt5\left(\frac{\varepsilon_{105}^{3}\,\varepsilon_{120}^{3}}{\varepsilon_5^{6}\,\varepsilon_{280}}\right)^{1/2}, &
+\cC_{33}&=5\sqrt5\left(\frac{\varepsilon_{33}^{3}\,\varepsilon_{88}^{3}}{\varepsilon_{165}^{3}\,\varepsilon_{440}}\right)^{1/2}.
+\end{align*}
+\end{theoremB}
+
+These seven discriminants $-40m$ are exactly those in $\cM$ for which every element of the class group has order at most $2$. For the two remaining values the class group contains elements of order $4$, and we obtain:
+
+\begin{theoremC}[Theorem~\ref{thm:radicals}]
+For $m=31$ and $m=39$, $\cC_m$ is the larger root of $X^2-S_mX+B_m$, where $S_m,B_m$ are the explicit elements \eqref{eq:S31}--\eqref{eq:B39} of $F_{31}=\Q(\sqrt2,\sqrt5)$ and $F_{39}=\Q(\sqrt2,\sqrt5,\sqrt{13})$. The number $\cC_{31}$ has degree $8$ over $\Q$ and $\cC_{39}$ has degree $16$.
+\end{theoremC}
+
+Combining the three statements gives exact expressions for all thirty-six values $I(q_m)$, $J(q_m)$, $T_1(q_m)$, $T_2(q_m)$, $m\in\cM$ (Theorem~\ref{thm:36}). For $m=1$ these values were already computed in \cite[Example~5.10]{AG}.
+
+\subsection*{Organisation}
+
+Section~\ref{sec:reduction} defines the four functions and proves Theorem~A. Section~\ref{sec:background} collects the facts about quadratic forms, genus characters and Kronecker's limit formula that we need. Section~\ref{sec:units} proves Theorem~B. Section~\ref{sec:radicals} states Theorem~C precisely, and Section~\ref{sec:proofC} proves it. Section~\ref{sec:36} assembles the thirty-six values, and Section~\ref{sec:remarks} contains concluding remarks. Appendix~\ref{app:P39} lists one polynomial in full, and Appendix~\ref{app:verification} describes the accompanying verification scripts.
+
+%======================================================================
+\section{The four functions and a common reduction}\label{sec:reduction}
+%======================================================================
+
+\subsection{Definitions}
+For a complex number $a$ and $|q|<1$ write
+\[
+(a;q)_\infty=\prod_{n=0}^\infty(1-aq^n).
+\]
+For $0<q<1$ define
+\begin{align}
+I(q)&=q^{3/4}\,\frac{(q;q^{10})_\infty\,(q^{9};q^{10})_\infty}{(q^{4};q^{10})_\infty\,(q^{6};q^{10})_\infty},\label{eq:Idef}\\
+J(q)&=q^{1/4}\,\frac{(q^{2};q^{10})_\infty\,(q^{8};q^{10})_\infty}{(q^{3};q^{10})_\infty\,(q^{7};q^{10})_\infty}.\label{eq:Jdef}
+\end{align}
+For $r=1,2$ put
+\[
+\Theta_r(q)=(q^{r};q^{5})_\infty\,(q^{5-r};q^{5})_\infty,\qquad
+A_r(q)=\frac{\Theta_r(q^2)}{\Theta_r(q)^2},
+\]
+and define
+\begin{equation}\label{eq:Tdef}
+T_r(q)=\frac{A_r(q)-1}{A_r(q)+1}\qquad(r=1,2).
+\end{equation}
+These are the product forms of the four continued fractions proved in \cite{AG}; there $T_r$ is written as $\bigl((-q^r;q^5)_\infty(-q^{5-r};q^5)_\infty-\Theta_r(q)\bigr)/\bigl((-q^r;q^5)_\infty(-q^{5-r};q^5)_\infty+\Theta_r(q)\bigr)$, which equals \eqref{eq:Tdef} because $(-x;q^5)_\infty(x;q^5)_\infty=(x^2;q^{10})_\infty$. Near $q=0$ one has $I(q)\sim q^{3/4}$, $J(q)\sim q^{1/4}$, $T_1(q)\sim q$ and $T_2(q)\sim q^2$.
+
+Besides $\cC$ from \eqref{eq:Cdef}, we need the eta quotient
+\begin{equation}\label{eq:gdef}
+g(\tau)=\frac{\eta(2\tau)^2\,\eta(5\tau)^4}{\eta(\tau)^4\,\eta(10\tau)^2}
+=\prod_{n=1}^\infty\left(\frac{(1+q^n)(1-q^{5n})}{(1-q^n)(1+q^{5n})}\right)^{2}
+=1+4q+\cdots.
+\end{equation}
+The group $\Gamma_0(10)$ consists of the matrices $\begin{psmallmatrix}a&b\\c&d\end{psmallmatrix}\in\mathrm{SL}_2(\Z)$ with $10\mid c$. Every modular function for $\Gamma_0(10)$ is a rational function of $g$ \cite{AG}; this is why a single number suffices below.
+
+\subsection{Identities from Aricheta and Guadalupe}
+We use the following identities, all proved in \cite{AG} (Theorems~3.5, 3.6 and 3.8 there and the eta-quotient identities used in their proofs). Write $U=I/J$ and $A_r=A_r(q)$, with $q=e^{2\pi i\tau}$. Then
+\begin{align}
+\cC(\tau)\,g(\tau)^2\,\bigl(g(\tau)-1\bigr)&=5g(\tau)-1,\label{eq:Cg}\\
+g\,(5U^2-1)&=U^2-1,\qquad I^4+J^{-4}=U^{-2}-2+3U^{2},\label{eq:UJ}\\
+A_1^2A_2^2&=g,\qquad A_1^4+A_2^4=g^{-1}-2+3g.\label{eq:A}
+\end{align}
+Identity \eqref{eq:Cg} is the positive square root of $\cC(2\tau)=(1-5g)^2/\bigl(g(1-g)^2\bigr)$ combined with $g^3=\cC(2\tau)/\cC(\tau)^2$. As a check, all identities in \eqref{eq:Cg}--\eqref{eq:A} were compared as $q$-series to $400$ terms (Appendix~\ref{app:verification}).
+
+\subsection{The reduction}
+
+\begin{proposition}\label{prop:reduction}
+Let $y>0$, $\tau=iy$, $q=e^{-2\pi y}$, and put $\cC=\cC(iy)$ and $g=g(iy)$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\cC>0$, and $g$ is the unique root in the interval $(1,\infty)$ of the cubic
+\begin{equation}\label{eq:cubic}
+\cC x^3-\cC x^2-5x+1=0.
+\end{equation}
+\item Define the positive numbers
+\begin{equation}\label{eq:uYVW}
+u=\frac{g-1}{5g-1},\qquad Y=\frac1u-2+3u,\qquad V=\sqrt{5g+g^{-1}-2},\qquad W=\frac{g-1}{\sqrt g}.
+\end{equation}
+Then $0<u<1/5$, $Y>2u$, $V>W>0$, and
+\begin{align}
+J(q)&=\left(\frac{2}{Y+\sqrt{Y^2-4u^2}}\right)^{1/4},\qquad I(q)=\sqrt u\;J(q),\label{eq:IJ}\\
+T_1(q)&=\frac{\sqrt{(V+W)/2}-1}{\sqrt{(V+W)/2}+1},\qquad
+T_2(q)=\frac{\sqrt{(V-W)/2}-1}{\sqrt{(V-W)/2}+1}.\label{eq:T12}
+\end{align}
+Every root and square root here is the positive real one.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Every factor in the product \eqref{eq:Cdef} is positive when $0<q<1$, so $\cC>0$. To see that $g>1$, put $x=q^n\in(0,1)$ in \eqref{eq:gdef}. Then
+\[
+(1+x)(1-x^5)-(1-x)(1+x^5)=2x(1-x^4)>0,
+\]
+so every factor of the product exceeds $1$, and $g>1$.
+
+For $x>1$ the cubic \eqref{eq:cubic} can be rewritten as $\cC=\phi(x)$, where $\phi(x)=(5x-1)/\bigl(x^2(x-1)\bigr)$. By \eqref{eq:Cg}, $x=g$ is a solution. The function $\phi$ is strictly decreasing on $(1,\infty)$, since
+\[
+\phi'(x)=-\frac{2(5x^2-4x+1)}{x^3(x-1)^2}<0
+\]
+(the quadratic $5x^2-4x+1$ has negative discriminant). So $g$ is the only solution in $(1,\infty)$. (The cubic also has a root in $(0,1)$, since its value is $1$ at $x=0$ and $-4$ at $x=1$; that root is not used.)
+
+(b) First, $u<1/5$ because $5(g-1)<5g-1$, and $u>0$ because $g>1$. Next, $Y-2u=1/u-2+u=(1-u)^2/u>0$. Finally $V^2-W^2=4g>0$.
+
+\emph{The values $I$ and $J$.} The first identity in \eqref{eq:UJ} gives $U^2(5g-1)=g-1$, that is, $U^2=u$. Since $I,J>0$ we get $I=\sqrt u\,J$. Substituting $I=UJ$ into the second identity of \eqref{eq:UJ} and multiplying by $J^4$ shows that $z=J(q)^4$ satisfies
+\[
+u^2z^2-Yz+1=0.
+\]
+Its two roots are $z_\pm=\bigl(Y\pm\sqrt{Y^2-4u^2}\bigr)/(2u^2)$, and they are real and distinct because $Y>2u>0$. Both roots depend continuously on $q\in(0,1)$, and so does $J(q)^4$. Since the roots never coincide, $J(q)^4$ equals the same root for all $q$. As $q\to0^+$ we have $g\to1$, hence $u\to0$ and $Y\sim1/u$; therefore $z_-=2/\bigl(Y+\sqrt{Y^2-4u^2}\bigr)\to0$ while $z_+\to\infty$. Since also $J(q)^4\to0$, the root in question is $z_-$. Hence $J(q)^4=z_-$ for all $q$, which is \eqref{eq:IJ}.
+
+\emph{The values $T_1$ and $T_2$.} Write $h_r=A_r(q)$, which is positive, so that $T_r=(h_r-1)/(h_r+1)$ by \eqref{eq:Tdef}. From \eqref{eq:A},
+\[
+(h_1^2+h_2^2)^2=h_1^4+h_2^4+2h_1^2h_2^2=5g+g^{-1}-2=V^2,
+\]
+\[
+(h_1^2-h_2^2)^2=h_1^4+h_2^4-2h_1^2h_2^2=g+g^{-1}-2=W^2.
+\]
+Hence $h_1^2+h_2^2=V$ and $h_1^2-h_2^2=\pm W$. Since $W>0$ for every $q\in(0,1)$, the continuous function $h_1^2-h_2^2$ of $q$ never vanishes, so it has constant sign. Near $q=0$ we have $A_1=1+2q+O(q^2)$ and $A_2=1+2q^2+O(q^3)$, so $h_1^2-h_2^2>0$. Therefore $h_1^2=(V+W)/2$ and $h_2^2=(V-W)/2$, and \eqref{eq:T12} follows.
+\end{proof}
+
+\begin{remark}
+The only input to Proposition~\ref{prop:reduction} is the single real number $\cC(iy)$. At a point $\tau_m$ the proposition therefore turns an exact value of $\cC_m$ into exact values of all four continued fractions. The rest of the paper evaluates $\cC_m$.
+\end{remark}
+
+%======================================================================
+\section{Background: quadratic forms, genus characters and Kronecker's limit formula}\label{sec:background}
+%======================================================================
+
+This section fixes terminology. Standard references are \cite{Cox} for quadratic forms and genus theory, and \cite{BCZ2} for Kronecker's limit formula in the form used here.
+
+\subsection{Discriminants and forms}
+An integer $d\ne1$ is a \emph{fundamental discriminant} if either $d\equiv1\pmod 4$ and $d$ is squarefree, or $d=4e$ with $e\equiv2,3\pmod4$ and $e$ squarefree. These are exactly the discriminants of quadratic fields $\Q(\sqrt d)$. A \emph{prime discriminant} is a fundamental discriminant divisible by only one prime: $-4$, $8$, $-8$, or $p^*=(-1)^{(p-1)/2}p$ for an odd prime $p$. Every fundamental discriminant is, in exactly one way, a product of distinct prime discriminants. For example,
+\[
+-40=(-8)\cdot5,\qquad -1240=8\cdot5\cdot(-31),\qquad -1560=8\cdot(-3)\cdot5\cdot13.
+\]
+
+Let $D<-4$ be a fundamental discriminant and $K=\Q(\sqrt D)$. A form $[a,b,c]$ means the binary quadratic form $ax^2+bxy+cy^2$ with integer coefficients, $a>0$, $\gcd(a,b,c)=1$ and $b^2-4ac=D$. Two forms are equivalent if one is carried to the other by an integral change of variables of determinant $1$. A form is \emph{reduced} if $|b|\le a\le c$, with $b\ge0$ whenever $|b|=a$ or $a=c$; every form is equivalent to exactly one reduced form (algorithms for reduction and composition are in \cite[\S5.2]{Cohen}). The equivalence classes form a finite abelian group $\Cl(D)$ under Gauss composition, isomorphic to the ideal class group of $K$; its order is the class number $h(D)$. The identity is the class of $[1,0,-D/4]$ (or $[1,1,(1-D)/4]$ if $D$ is odd), and the inverse of the class of $[a,b,c]$ is the class of $[a,-b,c]$. We use the same letter for a form and its class.
+
+For a form $\fa=[a,b,c]$ put
+\[
+z_\fa=\frac{-b+\sqrt D}{2a}\in\HH,\qquad \sqrt D=i\sqrt{|D|}.
+\]
+
+\subsection{Genus characters}
+A \emph{genus character} of discriminant $D$ is a homomorphism $\chi:\Cl(D)\to\{\pm1\}$ that is trivial on the subgroup $\Cl(D)^2$ of squares; a \emph{genus} is a coset of $\Cl(D)^2$. If $D$ is the product of $t$ prime discriminants, there are $2^{t-1}$ genera and $2^{t-1}$ genus characters \cite[\S3]{Cox}.
+
+The genus characters can be written down explicitly. For each factorisation $D=d_1d_2$ into two fundamental discriminants (one of them possibly $1$), and each class $\fa$, choose an integer $n>0$ represented by $\fa$ with $\gcd(n,d_1)=1$ and put $\chi(\fa)=\kron{d_1}{n}$, the Kronecker symbol. This is independent of the choices, it equals $\kron{d_2}{n}$ whenever $\gcd(n,d_2)=1$, and every genus character arises from exactly one unordered factorisation. Since $D<0$, exactly one of $d_1,d_2$ is negative; we write the factorisation as $D=d^-d^+$ with $d^-<0<d^+$. The trivial character corresponds to $d^+=1$.
+
+Here the Kronecker symbol $\kron{d}{n}$, for a discriminant $d$ and $n>0$, is multiplicative in $n$, equals the Legendre symbol for odd primes $n$, and for $n=2$ equals $0$ if $d$ is even, $1$ if $d\equiv\pm1\pmod8$, and $-1$ if $d\equiv\pm3\pmod8$. For a fundamental discriminant $d$ we write $\chi_d(n)=\kron dn$ for the associated primitive quadratic Dirichlet character and $L(s,\chi_d)=\sum_{n\ge1}\chi_d(n)n^{-s}$.
+
+\subsection{\texorpdfstring{Class numbers, units and the value $L(1,\chi_d)$}{Class numbers, units and L(1, chi)}}
+For a fundamental discriminant $d$, let $h(d)$ be the class number of $\Q(\sqrt d)$. If $d<0$, let $w_d$ be the number of roots of unity in $\Q(\sqrt d)$; thus $w_{-3}=6$, $w_{-4}=4$ and $w_d=2$ otherwise. If $d>0$, let $\varepsilon_d>1$ be the fundamental unit of the ring of integers of $\Q(\sqrt d)$. Dirichlet's class number formula reads
+\begin{equation}\label{eq:cnf}
+L(1,\chi_d)=\frac{2\pi\,h(d)}{w_d\sqrt{|d|}}\quad(d<0),\qquad
+L(1,\chi_d)=\frac{2\,h(d)\log\varepsilon_d}{\sqrt d}\quad(d>0).
+\end{equation}
+
+\subsection{Kronecker's limit formula for genus characters}
+For a class $\fa=[a,b,c]$ of discriminant $D$ define
+\begin{equation}\label{eq:Phi}
+\Phi(\fa)=\frac{|\eta(z_\fa)|^2}{\sqrt a}.
+\end{equation}
+This depends only on the class of $\fa$: the function $\sqrt{\operatorname{Im}z}\,|\eta(z)|^2$ is invariant under $\mathrm{SL}_2(\Z)$, and $\operatorname{Im}z_\fa=\sqrt{|D|}/(2a)$, so $\Phi(\fa)$ is a constant (depending on $D$ only) times this invariant.
+
+Let $\chi$ be a nontrivial genus character, attached to $D=d^-d^+$. Its $L$-function over $K$, formed by summing $\chi$ over the nonzero ideals of the ring of integers of $K$, factors as $L(s,\chi_{d^-})L(s,\chi_{d^+})$. The genus-character form of Kronecker's limit formula \cite{BCZ2} states, for $D<-4$,
+\begin{equation}\label{eq:KLF}
+\sum_{\fa\in\Cl(D)}\chi(\fa)\log\Phi(\fa)=-\Lambda_\chi,\qquad
+\Lambda_\chi=\frac{\sqrt{|D|}}{2\pi}\,L(1,\chi_{d^-})\,L(1,\chi_{d^+}).
+\end{equation}
+(For $D=-3,-4$ the right side acquires a factor $w_D/2$; we do not need these cases.) Inserting \eqref{eq:cnf} gives
+\begin{equation}\label{eq:Lambda}
+\Lambda_\chi=\frac{2\,h(d^-)\,h(d^+)}{w_{d^-}}\,\log\varepsilon_{d^+}.
+\end{equation}
+In particular $\Lambda_\chi>0$, and $\Lambda_\chi$ is a rational multiple of the logarithm of a unit.
+
+%======================================================================
+\section{Seven evaluations by units}\label{sec:units}
+%======================================================================
+
+\subsection{Extracting one ratio by Fourier inversion}
+
+\begin{lemma}\label{lem:fourier}
+Let $D<-4$ be a fundamental discriminant such that every element of $\Cl(D)$ has order at most $2$ (equivalently, every genus consists of one class). Let $h=h(D)$ and $\fb,\fc\in\Cl(D)$. Then
+\begin{equation}\label{eq:fourier}
+\log\frac{\Phi(\fb\fc)}{\Phi(\fb)}=\frac2h\sum_{\chi(\fc)=-1}\chi(\fb)\,\Lambda_\chi,
+\end{equation}
+the sum running over the genus characters $\chi$ with $\chi(\fc)=-1$.
+\end{lemma}
+
+\begin{proof}
+If every element has order at most $2$, then $\Cl(D)^2$ is trivial, so every genus is a single class; conversely, if every genus is a single class then $\Cl(D)^2=\{1\}$. In this situation every character of $\Cl(D)$ takes values $\pm1$ and is trivial on squares, so the $h$ characters of $\Cl(D)$ are exactly the genus characters. Put $f(\fa)=\log\Phi(\fa)$. Fourier inversion on the finite abelian group $\Cl(D)$ gives
+\[
+f(\fa)=\frac1h\sum_\chi\chi(\fa)\,\widehat f(\chi),\qquad \widehat f(\chi)=\sum_{\fa'\in\Cl(D)}\chi(\fa')f(\fa'),
+\]
+using $\chi^{-1}=\chi$. Therefore
+\[
+f(\fb\fc)-f(\fb)=\frac1h\sum_\chi\chi(\fb)\bigl(\chi(\fc)-1\bigr)\widehat f(\chi).
+\]
+The trivial character contributes nothing, and for nontrivial $\chi$ we have $\widehat f(\chi)=-\Lambda_\chi$ by \eqref{eq:KLF}. Finally $\chi(\fc)-1$ equals $-2$ when $\chi(\fc)=-1$ and $0$ otherwise.
+\end{proof}
+
+\subsection{\texorpdfstring{The classes above $2$ and $5$}{The classes above 2 and 5}}
+Now let $m$ be a positive odd squarefree integer prime to $5$, and $D=-40m$. The three forms
+\[
+\fb_2=[2,0,5m],\qquad \fb_5=[5,0,2m],\qquad \fb_{10}=[10,0,m]
+\]
+correspond to the prime ideals of norm $2$ and $5$ (both ramified in $K$) and to their product, so $\fb_{10}=\fb_2\fb_5$ in $\Cl(D)$. Moreover
+\[
+z_{\fb_{10}}=\frac{\sqrt{-40m}}{20}=i\sqrt{\frac m{10}}=\tau_m,\qquad
+z_{\fb_2}=\frac{\sqrt{-40m}}{4}=5\tau_m .
+\]
+From \eqref{eq:Phi}, $\Phi(\fb_{10})/\Phi(\fb_2)=|\eta(\tau_m)|^2\sqrt2/\bigl(|\eta(5\tau_m)|^2\sqrt{10}\bigr)$, and since $\eta(\tau_m),\eta(5\tau_m)>0$,
+\begin{equation}\label{eq:CPhi}
+\cC_m=5\sqrt5\left(\frac{\Phi(\fb_{10})}{\Phi(\fb_2)}\right)^{3}.
+\end{equation}
+
+The values of genus characters on $\fb_2$ and $\fb_5$ are easy to compute: $\fb_5$ represents $5$ and $\fb_2$ represents $2$. Hence, for the character attached to $D=d^-d^+$,
+\begin{equation}\label{eq:chirule}
+\chi(\fb_5)=\begin{cases}\kron{d^+}{5}&5\nmid d^+,\\[2pt] \kron{d^-}{5}&5\mid d^+,\end{cases}
+\qquad
+\chi(\fb_2)=\begin{cases}\kron{d^+}{2}&d^+\text{ odd},\\[2pt] \kron{d^-}{2}&d^+\text{ even}.\end{cases}
+\end{equation}
+
+\begin{theorem}\label{thm:genusformula}
+Let $m$ be a positive odd squarefree integer prime to $5$ such that every element of $\Cl(-40m)$ has order at most $2$, and let $h=h(-40m)$. Then
+\begin{equation}\label{eq:genusformula}
+\frac{\cC_m}{5\sqrt5}=\prod_{\chi(\fb_5)=-1}\varepsilon_{d^+_\chi}^{\;e_\chi},
+\qquad
+e_\chi=\frac{12}{h}\,\chi(\fb_2)\,\frac{h(d^-_\chi)\,h(d^+_\chi)}{w_{d^-_\chi}},
+\end{equation}
+where the product runs over the genus characters $\chi$ with $\chi(\fb_5)=-1$, and $D=d^-_\chi d^+_\chi$ is the factorisation attached to $\chi$.
+\end{theorem}
+
+\begin{proof}
+Apply Lemma~\ref{lem:fourier} with $\fb=\fb_2$ and $\fc=\fb_5$, so that $\fb\fc=\fb_{10}$. Multiply by $3$, use \eqref{eq:CPhi} on the left and \eqref{eq:Lambda} on the right, and exponentiate.
+\end{proof}
+
+\subsection{The seven cases}
+
+For $m\in\{1,3,7,13,19,21,33\}$ every reduced form of discriminant $-40m$ has middle coefficient $0$; Table~\ref{tab:forms} lists them. The number of reduced forms equals the number $2^{t-1}$ of genera in each case, so every genus contains exactly one class and Theorem~\ref{thm:genusformula} applies.
+
+\begin{table}[ht]
+\centering
+\caption{Reduced forms $[a,0,c]$ of discriminant $D=-40m$, listed as pairs $(a,c)$.}\label{tab:forms}
+\begin{tabular}{rrcl}
+\toprule
+$m$ & $D$ & $h(D)$ & pairs $(a,c)$\\
+\midrule
+1 & $-40$ & 2 & $(1,10),(2,5)$\\
+3 & $-120$ & 4 & $(1,30),(2,15),(3,10),(5,6)$\\
+7 & $-280$ & 4 & $(1,70),(2,35),(5,14),(7,10)$\\
+13 & $-520$ & 4 & $(1,130),(2,65),(5,26),(10,13)$\\
+19 & $-760$ & 4 & $(1,190),(2,95),(5,38),(10,19)$\\
+21 & $-840$ & 8 & $(1,210),(2,105),(3,70),(5,42),(6,35),(7,30),(10,21),(14,15)$\\
+33 & $-1320$ & 8 & $(1,330),(2,165),(3,110),(5,66),(6,55),(10,33),(11,30),(15,22)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The fundamental units that occur are
+\begin{equation}\label{eq:units}
+\begin{aligned}
+\varepsilon_5&=\tfrac{1+\sqrt5}{2}, & \varepsilon_8&=1+\sqrt2, & \varepsilon_{13}&=\tfrac{3+\sqrt{13}}{2}, & \varepsilon_{33}&=23+4\sqrt{33},\\
+\varepsilon_{40}&=3+\sqrt{10}, & \varepsilon_{65}&=8+\sqrt{65}, & \varepsilon_{88}&=197+42\sqrt{22}, & \varepsilon_{105}&=41+4\sqrt{105},\\
+\varepsilon_{120}&=11+2\sqrt{30}, & \varepsilon_{165}&=\tfrac{13+\sqrt{165}}{2}, & \varepsilon_{280}&=251+30\sqrt{70}, & \varepsilon_{440}&=21+2\sqrt{110}.
+\end{aligned}
+\end{equation}
+Recall that the subscript is the discriminant of the field, not the radicand: for example $\varepsilon_{40}$ is the fundamental unit of $\Q(\sqrt{10})$. Each of these can be checked to be fundamental by finding the smallest solution of $X^2-dY^2=\pm4$.
+
+\begin{theorem}\label{thm:units}
+The identities of Theorem~B hold, every power and root being the positive real one. Equivalently, $\cC_m/(5\sqrt5)$ is the product of the powers $\varepsilon_{d^+}^{\,e}$ listed in Table~\ref{tab:chars}.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{The genus characters with $\chi(\fb_5)=-1$ for the seven discriminants of Table~\ref{tab:forms}, and the exponent $e_\chi$ of $\varepsilon_{d^+}$ from \eqref{eq:genusformula}.}\label{tab:chars}
+\begin{tabular}{rrrrrrrrr}
+\toprule
+$m$ & $h(D)$ & $d^-$ & $d^+$ & $h(d^-)$ & $h(d^+)$ & $w_{d^-}$ & $\chi(\fb_2)$ & $e_\chi$\\
+\midrule
+1 & 2 & $-8$ & 5 & 1 & 1 & 2 & $-1$ & $-3$\\
+\midrule
+3 & 4 & $-3$ & 40 & 1 & 2 & 6 & $-1$ & $-1$\\
+  &   & $-15$ & 8 & 2 & 1 & 2 & $+1$ & $3$\\
+\midrule
+7 & 4 & $-7$ & 40 & 1 & 2 & 2 & $+1$ & $3$\\
+  &   & $-35$ & 8 & 2 & 1 & 2 & $-1$ & $-3$\\
+\midrule
+13 & 4 & $-8$ & 65 & 1 & 2 & 2 & $+1$ & $3$\\
+   &   & $-40$ & 13 & 2 & 1 & 2 & $-1$ & $-3$\\
+\midrule
+19 & 4 & $-152$ & 5 & 6 & 1 & 2 & $-1$ & $-9$\\
+   &   & $-95$ & 8 & 8 & 1 & 2 & $+1$ & $12$\\
+\midrule
+21 & 8 & $-8$ & 105 & 1 & 2 & 2 & $+1$ & $3/2$\\
+   &   & $-3$ & 280 & 1 & 2 & 6 & $-1$ & $-1/2$\\
+   &   & $-168$ & 5 & 4 & 1 & 2 & $-1$ & $-3$\\
+   &   & $-7$ & 120 & 1 & 2 & 2 & $+1$ & $3/2$\\
+\midrule
+33 & 8 & $-8$ & 165 & 1 & 2 & 2 & $-1$ & $-3/2$\\
+   &   & $-3$ & 440 & 1 & 2 & 6 & $-1$ & $-1/2$\\
+   &   & $-40$ & 33 & 2 & 1 & 2 & $+1$ & $3/2$\\
+   &   & $-15$ & 88 & 2 & 1 & 2 & $+1$ & $3/2$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+For each $m$ we list the factorisations $D=d^-d^+$, keep those with $\chi(\fb_5)=-1$ according to \eqref{eq:chirule}, and evaluate \eqref{eq:genusformula}. The results are in Table~\ref{tab:chars}. We give two cases in detail; the others are identical in form.
+
+\emph{The case $m=3$.} Here $-120=8\cdot(-3)\cdot5$, and the nontrivial factorisations are $(-3)\cdot40$, $(-15)\cdot8$ and $(-24)\cdot5$. For $d^+=40$ we have $5\mid d^+$, so $\chi(\fb_5)=\kron{-3}{5}=-1$; and $d^+$ is even, so $\chi(\fb_2)=\kron{-3}{2}=-1$ (as $-3\equiv5\pmod 8$). For $d^+=8$, $\chi(\fb_5)=\kron{8}{5}=-1$ and $\chi(\fb_2)=\kron{-15}{2}=+1$. For $d^+=5$, $\chi(\fb_5)=\kron{-24}{5}=+1$, so this character does not contribute. With $h(-120)=4$, $h(-3)=1$, $w_{-3}=6$, $h(40)=2$, $h(-15)=2$, $h(8)=1$, formula \eqref{eq:genusformula} gives
+\[
+e=\frac{12}{4}\cdot(-1)\cdot\frac{1\cdot2}{6}=-1\quad(d^+=40),\qquad
+e=\frac{12}{4}\cdot(+1)\cdot\frac{2\cdot1}{2}=3\quad(d^+=8),
+\]
+so $\cC_3=5\sqrt5\,\varepsilon_8^3/\varepsilon_{40}$.
+
+\emph{The case $m=21$.} The four contributing characters have exponents $3/2,-1/2,-3,3/2$ at $d^+=105,280,5,120$, so
+\[
+\frac{\cC_{21}}{5\sqrt5}=\varepsilon_{105}^{3/2}\,\varepsilon_{280}^{-1/2}\,\varepsilon_5^{-3}\,\varepsilon_{120}^{3/2},
+\]
+which is the stated formula. The other five cases are read off from Table~\ref{tab:chars} in the same way.
+\end{proof}
+
+\begin{remark}
+Two identities explain the shape of the formulas for $\cC_{21}$ and $\cC_{33}$: $\varepsilon_5^6=9+4\sqrt5$ and $\varepsilon_{165}^3=1079+84\sqrt{165}$. Thus both formulas are square roots of quotients of integral units with integer-plus-radical forms.
+\end{remark}
+
+%======================================================================
+\section{Two evaluations by quadratic radicals}\label{sec:radicals}
+%======================================================================
+
+For $m=31$ and $m=39$, that is, for
+\[
+D_{31}=-1240,\qquad D_{39}=-1560,
+\]
+some reduced forms have nonzero middle coefficient and the class groups have elements of order $4$. Genus characters only see the quotient $\Cl(D)/\Cl(D)^2$, so Lemma~\ref{lem:fourier} no longer determines $\Phi(\fb_{10})/\Phi(\fb_2)$ by itself. We instead give $\cC_m$ as a root of a quadratic equation over a real field generated by square roots.
+
+\begin{lemma}\label{lem:classgroups}
+Write $C_n$ for a cyclic group of order $n$. Then
+\[
+\Cl(-1240)\cong C_4\times C_2,\qquad \Cl(-1560)\cong C_4\times C_2\times C_2.
+\]
+\end{lemma}
+
+\begin{proof}
+The reduced forms of discriminant $-1240$ are
+\[
+[1,0,310],\ [2,0,155],\ [5,0,62],\ [10,0,31],\ [11,\pm6,29],\ [17,\pm16,22],
+\]
+and those of discriminant $-1560$ are
+\begin{gather*}
+[1,0,390],\ [2,0,195],\ [3,0,130],\ [5,0,78],\ [6,0,65],\ [10,0,39],\ [13,0,30],\ [15,0,26],\\
+[7,\pm6,57],\ [14,\pm8,29],\ [17,\pm2,23],\ [19,\pm6,21].
+\end{gather*}
+So $h(-1240)=8$ and $h(-1560)=16$. A class has order at most $2$ exactly when it equals its inverse, that is, when the reduced forms $[a,b,c]$ and $[a,-b,c]$ coincide; among the forms listed these are the ones with $b=0$. There are $4$ and $8$ of them. So the subgroup of elements of order at most $2$ has order $4=2^2$, respectively $8=2^3$, and the class group, a finite abelian $2$-group, has twice that order. A finite abelian $2$-group $G$ with $r$ cyclic factors has exactly $2^r$ elements of order at most $2$; if $|G|=2^{r+1}$, then exactly one cyclic factor has order $4$ and the others have order $2$. This gives the stated structures. (In agreement with genus theory, $-1240=8\cdot5\cdot(-31)$ and $-1560=8\cdot(-3)\cdot5\cdot13$ have $t=3$ and $t=4$ prime-discriminant factors, hence $4$ and $8$ genera.)
+\end{proof}
+
+The \emph{genus field} of $K=\Q(\sqrt D)$ is the field obtained by adjoining to $\Q$ the square roots of the prime discriminants dividing $D$. Its largest real subfield is, in our two cases,
+\[
+F_{31}=\Q(\sqrt2,\sqrt5)\quad(D=-1240),\qquad F_{39}=\Q(\sqrt2,\sqrt5,\sqrt{13})\quad(D=-1560),
+\]
+of degrees $4$ and $8$ over $\Q$. Define the following elements of $F_{31}$:
+\begin{align}
+S_{31}&=1015960100+321274800\sqrt{10}-454336920\sqrt5-718369750\sqrt2,\label{eq:S31}\\
+B_{31}&=1992375+630000\sqrt{10}-891000\sqrt5-1408750\sqrt2,\label{eq:B31}
+\end{align}
+and the following elements of $F_{39}$:
+\begin{align}
+S_{39}&=7492408475-5297888875\sqrt2-3350679130\sqrt5+2369307600\sqrt{10}\notag\\
+&\quad-2078003250\sqrt{13}+1469382000\sqrt{26}+929318775\sqrt{65}-657122325\sqrt{130},\label{eq:S39}\\
+B_{39}&=3826750-2704375\sqrt2-1710250\sqrt5+1210000\sqrt{10}\notag\\
+&\quad-1061250\sqrt{13}+750000\sqrt{26}+474375\sqrt{65}-335625\sqrt{130}.\label{eq:B39}
+\end{align}
+
+\begin{theorem}\label{thm:radicals}
+For $m\in\{31,39\}$,
+\begin{equation}\label{eq:radical}
+\cC_m=\frac{S_m+\sqrt{S_m^2-4B_m}}{2}.
+\end{equation}
+Moreover $\cC_{31}$ has degree $8$ and $\cC_{39}$ has degree $16$ over $\Q$; in both cases $\cC_m$ has degree $2$ over $F_m$, and $\Q(\cC_m)=\Q(j(\tau_m))$ contains $F_m$.
+\end{theorem}
+
+Numerically $\cC_{31}=63741.7586105572\ldots$ and $\cC_{39}=244818.4659204591\ldots$; the other roots of the two quadratics are about $3.08\cdot10^{-8}$ and $2.09\cdot10^{-9}$.
+
+%======================================================================
+\section{\texorpdfstring{Proof of Theorem~\ref{thm:radicals}}{Proof of Theorem C}}\label{sec:proofC}
+%======================================================================
+
+\subsection{Hilbert class polynomials}
+Let $j(\tau)$ be Klein's modular invariant,
+\[
+j(\tau)=\frac{E_4(\tau)^3}{\Delta(\tau)},\qquad
+E_4(\tau)=1+240\sum_{n\ge1}\sigma_3(n)q^n,\qquad
+\Delta(\tau)=\eta(\tau)^{24}=q\prod_{n\ge1}(1-q^n)^{24},
+\]
+where $\sigma_3(n)=\sum_{d\mid n}d^3$. For a fundamental discriminant $D<0$ the \emph{Hilbert class polynomial} is
+\begin{equation}\label{eq:HD}
+H_D(Z)=\prod_{\fa}\bigl(Z-j(z_\fa)\bigr),
+\end{equation}
+the product taken over the reduced forms $\fa$ of discriminant $D$. It is a monic polynomial with integer coefficients, irreducible over $\Q$, of degree $h(D)$ \cite[\S\S11, 13]{Cox}. In particular each root $j(z_\fa)$ has degree exactly $h(D)$ over $\Q$.
+
+The function $\cC$ is related to $j$ by the classical identity
+\begin{equation}\label{eq:jC}
+j(\tau)=\frac{\bigl(\cC(\tau)^2+250\,\cC(\tau)+3125\bigr)^3}{\cC(\tau)^5}.
+\end{equation}
+Consequently, if $h=h(D)$, the number $\cC_m$ is a root of
+\begin{equation}\label{eq:Psi}
+\Psi_D(X)=X^{5h}\,H_D\!\left(\frac{(X^2+250X+3125)^3}{X^5}\right),\qquad D=-40m.
+\end{equation}
+Indeed $\tau_m=z_{\fb_{10}}$, and $\fb_{10}=[10,0,m]$ is reduced for $m=31,39$, so $j(\tau_m)$ is a root of $H_D$. The polynomial $\Psi_D$ is monic with integer coefficients and has degree $6h$, that is, $48$ for $D=-1240$ and $96$ for $D=-1560$.
+
+\subsection{The norm polynomials}
+For $m=31,39$ define
+\begin{equation}\label{eq:Pm}
+P_m(X)=\prod_{\sigma}\bigl(X^2-\sigma(S_m)X+\sigma(B_m)\bigr),
+\end{equation}
+where $\sigma$ runs over the $4$ (respectively $8$) automorphisms of $F_m$, that is, over all independent sign changes of $\sqrt2,\sqrt5$ (respectively $\sqrt2,\sqrt5,\sqrt{13}$). This is the norm from $F_m$ to $\Q$ of $X^2-S_mX+B_m$, so it has rational coefficients.
+
+\begin{lemma}\label{lem:exact}
+The polynomials $P_{31}$ and $P_{39}$ are monic with integer coefficients, of degrees $8$ and $16$, and they divide $\Psi_{-1240}$ and $\Psi_{-1560}$ respectively in $\Z[X]$. The quotients have degrees $40$ and $80$. Explicitly,
+\begin{align*}
+P_{31}(X)&=X^8-4063840400X^7+258846848115500X^6+11816034684850000X^5\\
+&\quad+199686769435093750X^4+1477004335606250000X^3\\
+&\quad+4044482001804687500X^2-7937188281250000X+244140625,
+\end{align*}
+and $P_{39}$ is listed in Appendix~\ref{app:P39}.
+\end{lemma}
+
+\begin{proof}
+Expanding the product \eqref{eq:Pm} in exact arithmetic, all square roots cancel and the integer coefficients above (and in Appendix~\ref{app:P39}) result. The coefficients of $H_{-1240}$ and $H_{-1560}$ are obtained from \eqref{eq:HD} by evaluating $j$ at the $8$, respectively $16$, points $z_\fa$ with $300$ significant digits; every computed coefficient lies within $10^{-129}$ of an integer, which determines it. Exact long division of $\Psi_D$ by $P_m$ then leaves remainder zero. These computations are carried out by the scripts described in Appendix~\ref{app:verification}, which also record the coefficients of $H_{-1240}$ and $H_{-1560}$.
+\end{proof}
+
+\subsection{Isolating the right root}
+Let
+\begin{align*}
+\cI_{31}&=\bigl(63741.75861055720432807357246363,\ 63741.75861055720432807357246365\bigr),\\
+\cI_{39}&=\bigl(244818.46592045919793001521,\ 244818.46592045919793001522\bigr).
+\end{align*}
+
+\begin{lemma}\label{lem:isolate}
+For $m=31,39$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $P_m$ has exactly one root in $\cI_m$;
+\item $\Psi_D/P_m$ has no root in $\cI_m$;
+\item $\cC_m\in\cI_m$;
+\item the larger root $\rho_m=\bigl(S_m+\sqrt{S_m^2-4B_m}\bigr)/2$ of $X^2-S_mX+B_m$ lies in $\cI_m$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All endpoints are rational, and (i), (ii), (iv) are checked in exact rational arithmetic.
+
+(i) $P_m$ takes values of opposite signs at the two endpoints of $\cI_m$, so it has a root there. Expanding $P_m'$ in powers of $X-x_0$, where $x_0$ is the midpoint of $\cI_m$, and bounding the non-constant terms by their absolute values shows that $P_m'$ does not vanish on $\cI_m$. So $P_m$ is strictly monotone on $\cI_m$ and has only one root there.
+
+(ii) The same midpoint expansion, applied to the quotient $\Psi_D/P_m$, shows that its constant term exceeds in absolute value the sum of the absolute values of the other terms on $\cI_m$.
+
+(iii) With $\rho=q_m=e^{-2\pi\sqrt{m/10}}$, the definition \eqref{eq:Cdef} gives
+\[
+\cC_m=\rho^{-1}\prod_{n\ge1}\left(\frac{1-\rho^n}{1-\rho^{5n}}\right)^{6}.
+\]
+If $0<\rho\le r<1$ and $\cC_m^{(N)}$ denotes the product truncated at $n=N$, then, using $|\log(1-x)|\le x/(1-x)$ for $0<x<1$,
+\begin{equation}\label{eq:tail}
+\left|\log\frac{\cC_m}{\cC_m^{(N)}}\right|\le 6\sum_{n>N}\left(\frac{\rho^n}{1-\rho^n}+\frac{\rho^{5n}}{1-\rho^{5n}}\right)\le\frac{12\,r^{N+1}}{(1-r)(1-r^{N+1})}.
+\end{equation}
+For both $m=31$ ($\rho\approx1.6\cdot10^{-5}$) and $m=39$ ($\rho\approx4.1\cdot10^{-6}$) we may take $r=1/60000$. With $N=10$ the bound \eqref{eq:tail} is below $10^{-50}$, and computing $\cC_m^{(10)}$ with $200$ significant digits places $\cC_m$ inside $\cI_m$ with a wide margin.
+
+(iv) Each square root $\sqrt2,\sqrt5,\ldots,\sqrt{130}$ is enclosed between rational numbers with $60$ decimal digits, rounded outwards. This gives rational enclosures of $S_m$ and of $S_m^2-4B_m$ (which is positive), then of $\sqrt{S_m^2-4B_m}$, and finally of $\rho_m$; the last enclosure lies inside $\cI_m$.
+\end{proof}
+
+\subsection{Conclusion of the proof}
+\begin{proof}[Proof of Theorem~\ref{thm:radicals}]
+Fix $m\in\{31,39\}$ and $D=-40m$, $h=h(D)$. By \eqref{eq:Psi}, $\Psi_D(\cC_m)=0$. By Lemma~\ref{lem:exact}, $\Psi_D=P_m\cdot(\Psi_D/P_m)$, and by Lemma~\ref{lem:isolate}(ii),(iii) the second factor does not vanish at $\cC_m$. Hence $P_m(\cC_m)=0$.
+
+The number $\rho_m$ is a root of $X^2-S_mX+B_m$, which is one of the factors in \eqref{eq:Pm}, so $P_m(\rho_m)=0$. Both $\cC_m$ and $\rho_m$ are roots of $P_m$ in $\cI_m$, and by Lemma~\ref{lem:isolate}(i) there is only one such root. Therefore $\cC_m=\rho_m$, which is \eqref{eq:radical}.
+
+For the degrees, \eqref{eq:jC} shows that $j(\tau_m)\in\Q(\cC_m)$. Since $j(\tau_m)$ has degree $h$ over $\Q$, the degree of $\cC_m$ is at least $h$. On the other hand $\cC_m$ is a root of $P_m$, which has degree $h$ ($8$ or $16$). Hence $P_m$ is the minimal polynomial of $\cC_m$; in particular $P_m$ is irreducible, $[\Q(\cC_m):\Q]=h$ and $\Q(\cC_m)=\Q(j(\tau_m))$. Finally $F_m(\cC_m)$ has degree at most $2[F_m:\Q]=h$ over $\Q$ and contains $\Q(\cC_m)$, so $F_m(\cC_m)=\Q(\cC_m)$. This shows $F_m\subset\Q(\cC_m)$ and $[F_m(\cC_m):F_m]=2$.
+\end{proof}
+
+%======================================================================
+\section{All thirty-six values}\label{sec:36}
+%======================================================================
+
+Table~\ref{tab:C} collects the exact values of $\cC_m$ established above.
+
+\begin{table}[ht]
+\centering
+\caption{Exact values of $\cC_m=\cC(i\sqrt{m/10})$. The units $\varepsilon_d$ are given in \eqref{eq:units}, and $S_m$, $B_m$ in \eqref{eq:S31}--\eqref{eq:B39}.}\label{tab:C}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{rrl}
+\toprule
+$m$ & $D=-40m$ & $\cC_m$\\
+\midrule
+1 & $-40$ & $5\sqrt5\,\varepsilon_5^{-3}$\\
+3 & $-120$ & $5\sqrt5\,\varepsilon_8^{3}\varepsilon_{40}^{-1}$\\
+7 & $-280$ & $5\sqrt5\,(\varepsilon_{40}/\varepsilon_8)^{3}$\\
+13 & $-520$ & $5\sqrt5\,(\varepsilon_{65}/\varepsilon_{13})^{3}$\\
+19 & $-760$ & $5\sqrt5\,\varepsilon_8^{12}\varepsilon_5^{-9}$\\
+21 & $-840$ & $5\sqrt5\,\bigl(\varepsilon_{105}^{3}\varepsilon_{120}^{3}/(\varepsilon_5^{6}\varepsilon_{280})\bigr)^{1/2}$\\
+31 & $-1240$ & $\bigl(S_{31}+\sqrt{S_{31}^2-4B_{31}}\bigr)/2$\\
+33 & $-1320$ & $5\sqrt5\,\bigl(\varepsilon_{33}^{3}\varepsilon_{88}^{3}/(\varepsilon_{165}^{3}\varepsilon_{440})\bigr)^{1/2}$\\
+39 & $-1560$ & $\bigl(S_{39}+\sqrt{S_{39}^2-4B_{39}}\bigr)/2$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}\label{thm:36}
+Let $m\in\cM$ and let $\cC_m$ be the positive algebraic number in Table~\ref{tab:C}. Let $g_m$ be the unique root in $(1,\infty)$ of
+\[
+\cC_m x^3-\cC_m x^2-5x+1=0,
+\]
+and put
+\[
+u_m=\frac{g_m-1}{5g_m-1},\qquad Y_m=\frac1{u_m}-2+3u_m,\qquad V_m=\sqrt{5g_m+g_m^{-1}-2},\qquad W_m=\frac{g_m-1}{\sqrt{g_m}}.
+\]
+Then, at $q_m=e^{-2\pi\sqrt{m/10}}$,
+\begin{align*}
+I(q_m)&=\sqrt{u_m}\left(\frac{2}{Y_m+\sqrt{Y_m^2-4u_m^2}}\right)^{1/4}, &
+J(q_m)&=\left(\frac{2}{Y_m+\sqrt{Y_m^2-4u_m^2}}\right)^{1/4},\\
+T_1(q_m)&=\frac{\sqrt{(V_m+W_m)/2}-1}{\sqrt{(V_m+W_m)/2}+1}, &
+T_2(q_m)&=\frac{\sqrt{(V_m-W_m)/2}-1}{\sqrt{(V_m-W_m)/2}+1},
+\end{align*}
+all roots being positive. This specifies the thirty-six values without any ambiguity in the choice of roots.
+\end{theorem}
+
+\begin{proof}
+For $m\in\{1,3,7,13,19,21,33\}$ the value of $\cC_m$ is Theorem~\ref{thm:units}; for $m\in\{31,39\}$ it is Theorem~\ref{thm:radicals}. Proposition~\ref{prop:reduction} with $y=\sqrt{m/10}$ gives the rest.
+\end{proof}
+
+Table~\ref{tab:num} gives the values to twelve significant digits; the accompanying scripts reproduce them to $60$ digits and compare them with the defining products \eqref{eq:Idef}--\eqref{eq:Tdef}.
+
+\begin{table}[ht]
+\centering
+\caption{Numerical values of the thirty-six continued fractions at $q_m=e^{-2\pi\sqrt{m/10}}$.}\label{tab:num}
+\small
+\begin{tabular}{rllll}
+\toprule
+$m$ & $I(q_m)$ & $J(q_m)$ & $T_1(q_m)$ & $T_2(q_m)$\\
+\midrule
+1 & $1.94503578121\cdot10^{-1}$ & $5.98620460305\cdot10^{-1}$ & $1.37470777523\cdot10^{-1}$ & $2.13791561314\cdot10^{-2}$\\
+3 & $7.32686126568\cdot10^{-2}$ & $4.22589734907\cdot10^{-1}$ & $3.20195219414\cdot10^{-2}$ & $1.05800725705\cdot10^{-3}$\\
+7 & $1.92953218598\cdot10^{-2}$ & $2.68675884848\cdot10^{-1}$ & $5.21148807873\cdot10^{-3}$ & $2.73011422194\cdot10^{-5}$\\
+13 & $4.63682964395\cdot10^{-3}$ & $1.66795966957\cdot10^{-1}$ & $7.74004029647\cdot10^{-4}$ & $5.99545929419\cdot10^{-7}$\\
+19 & $1.50983756054\cdot10^{-3}$ & $1.14727750436\cdot10^{-1}$ & $1.73250287706\cdot10^{-4}$ & $3.00208624121\cdot10^{-8}$\\
+21 & $1.08192707226\cdot10^{-3}$ & $1.02663344019\cdot10^{-1}$ & $1.11086592825\cdot10^{-4}$ & $1.23416019396\cdot10^{-8}$\\
+31 & $2.49255355523\cdot10^{-4}$ & $6.29337731387\cdot10^{-2}$ & $1.56868260785\cdot10^{-5}$ & $2.46080372575\cdot10^{-10}$\\
+33 & $1.91525281599\cdot10^{-4}$ & $5.76426096932\cdot10^{-2}$ & $1.10401389396\cdot10^{-5}$ & $1.21886013429\cdot10^{-10}$\\
+39 & $9.08567325373\cdot10^{-5}$ & $4.49558585493\cdot10^{-2}$ & $4.08455909989\cdot10^{-6}$ & $1.66836911857\cdot10^{-11}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}
+The degrees $8$ and $16$ in Theorem~\ref{thm:radicals} are the degrees of the eta quotients $\cC_{31}$ and $\cC_{39}$. Theorem~\ref{thm:36} produces each continued fraction from $\cC_m$ through a cubic equation and square roots, and we make no claim about the exact algebraic degree of the individual values $I(q_m)$, $J(q_m)$, $T_1(q_m)$, $T_2(q_m)$.
+\end{remark}
+
+%======================================================================
+\section{Concluding remarks}\label{sec:remarks}
+%======================================================================
+
+Both kinds of evaluation in this paper start from the same reduction, Proposition~\ref{prop:reduction}, but they use different information about the class group. When every element of $\Cl(D)$ has order at most $2$, every character of the class group is a genus character. Fourier inversion then combines Kronecker's limit formula with the quadratic class number formulas, and $\cC_m$ comes out as a product of powers of real quadratic units. At $D=-1240$ and $D=-1560$ the genus characters only detect the quotient $\Cl(D)/\Cl(D)^2$, which is too coarse to single out $\cC_m$. There the quadratic equations \eqref{eq:radical}, checked against the Hilbert class polynomial, supply the missing information.
+
+The two radical evaluations show that $\cC_m$ is quadratic over the real genus field in these two cases. We do not claim that a formula of the same shape exists for every discriminant whose class group is $C_4\times C_2^{s}$.
+
+%======================================================================
+\appendix
+\section{\texorpdfstring{The polynomial $P_{39}$}{The polynomial P39}}\label{app:P39}
+%======================================================================
+
+The norm polynomial \eqref{eq:Pm} for $m=39$ is
+{\small
+\begin{align*}
+P_{39}(X)&=X^{16}-59939267800\,X^{15}+14907480063731000\,X^{14}-57112629966207825000\,X^{13}\\
+&\quad-885972914873464562500\,X^{12}+43519860024048690625000\,X^{11}\\
+&\quad+5770554462215618078125000\,X^{10}+208466882979099193359375000\,X^{9}\\
+&\quad+3348747850283988298339843750\,X^{8}+26058360372387399169921875000\,X^{7}\\
+&\quad+90164913472119032470703125000\,X^{6}+84999726609470098876953125000\,X^{5}\\
+&\quad-216301981170279434204101562500\,X^{4}-1742939146917963409423828125000\,X^{3}\\
+&\quad+56867523436473846435546875000\,X^{2}-28581270122528076171875000\,X\\
+&\quad+59604644775390625.
+\end{align*}
+}
+The constant terms of $P_{31}$ and $P_{39}$ are $5^{12}$ and $5^{24}$.
+
+%======================================================================
+\section{Verification scripts}\label{app:verification}
+%======================================================================
+
+The repository accompanying this paper contains Python scripts that use only the standard library (integers, fractions and the \texttt{decimal} module). The command \texttt{python3 verification/run\_all.py} runs four groups of checks:
+\begin{enumerate}[label=(\Alph*)]
+\item the identities \eqref{eq:Cg}--\eqref{eq:A} and \eqref{eq:jC} as $q$-series to $400$ terms, the product form of $T_r$ in \cite{AG}, the branch facts in the proof of Proposition~\ref{prop:reduction}, and Proposition~\ref{prop:reduction} against the defining products at several points;
+\item the reduced forms of Table~\ref{tab:forms}, the fundamental units \eqref{eq:units}, the character values \eqref{eq:chirule}, every entry of Table~\ref{tab:chars} (with $h(d^+)$ recomputed from \eqref{eq:cnf}), the identity \eqref{eq:CPhi}, Kronecker's limit formula \eqref{eq:KLF} for every genus character, and Theorem~\ref{thm:units} to $100$ digits;
+\item the class groups of Lemma~\ref{lem:classgroups} (by explicit composition of forms), the Hilbert class polynomials, the polynomials $\Psi_D$ and $P_m$, the exact divisions of Lemma~\ref{lem:exact}, and every part of Lemma~\ref{lem:isolate};
+\item the thirty-six values of Theorem~\ref{thm:36} against the defining products, to $120$ digits.
+\end{enumerate}
+The coefficients of $H_{-1240}$, $H_{-1560}$, $P_{31}$, $P_{39}$ and the thirty-six values to $60$ digits are stored in the directory \texttt{verification/data}.
+
+%======================================================================
+\section*{Declarations}
+%======================================================================
+\textbf{Author contributions.} Sumit Kumar Jha is the sole author and is responsible for the mathematical content, computational verification, interpretation, writing and final approval of the manuscript.\\
+\textbf{Funding.} No funding was received for this work.\\
+\textbf{Conflict of interest.} The author declares no conflict of interest.\\
+\textbf{Data availability.} No external data sets were used. The verification scripts and the computed polynomial data are available in the accompanying repository \url{https://github.com/ramanujamath/order-ten-continued-fraction-singular-values}.\\
+\textbf{Ethics approval.} Not applicable.
+
+\begin{thebibliography}{9}
+
+\bibitem{AG}
+V.~M. Aricheta and R.~Guadalupe, Ramanujan's continued fractions of order 10 as modular functions, \emph{J. Number Theory} \textbf{278} (2026), 214--244. Preprint: arXiv:2404.05756.
+
+\bibitem{BCZ1}
+B.~C. Berndt, H.~H. Chan and L.-C. Zhang, Explicit evaluations of the Rogers--Ramanujan continued fraction, \emph{J. Reine Angew. Math.} \textbf{480} (1996), 141--159.
+
+\bibitem{BCZ2}
+B.~C. Berndt, H.~H. Chan and L.-C. Zhang, Ramanujan's class invariants, Kronecker's limit formula, and modular equations, \emph{Trans. Amer. Math. Soc.} \textbf{349} (1997), 2125--2173.
+
+\bibitem{Cohen}
+H.~Cohen, \emph{A Course in Computational Algebraic Number Theory}, Springer, Berlin, 1993.
+
+\bibitem{Cox}
+D.~A. Cox, \emph{Primes of the Form $x^2+ny^2$: Fermat, Class Field Theory, and Complex Multiplication}, 2nd ed., Wiley, Hoboken, 2013.
+
+\bibitem{RS}
+S.~Rajkhowa and N.~Saikia, Some results on Ramanujan's continued fractions of order ten and applications, \emph{Indian J. Pure Appl. Math.} \textbf{56} (2025), 13--37.
+
+\end{thebibliography}
+
+\end{document}
